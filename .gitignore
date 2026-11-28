@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .env
 .env.*
+
+# tools/build_db.py 가 data/ 로 다시 만드는 SQLite 파일
+my_data.db
