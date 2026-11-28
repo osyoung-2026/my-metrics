@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교환학생 파견 데이터 ERD</title>
+<style>
+  body { font-family: system-ui, "Malgun Gothic", sans-serif; margin: 24px auto; max-width: 960px; padding: 0 16px; color: #222; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
+  .diagram { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; } .muted { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>교환학생 파견 데이터 ERD</h1>
+<p class="muted">data/ 의 parquet 4개 · 컬럼은 키와 지표 계산에 쓰는 것만 · 선은 값이 실제로 이어지는 것만 (조회로 확인)</p>
+
+<div class="diagram">
+<pre class="mermaid">
+erDiagram
+  partner_universities ||--o{ choices : "partner_id"
+  partner_universities ||--o{ outcomes : "partner_id (빈 칸 있음)"
+  applications ||--|{ choices : "application_id"
+  applications ||--|{ outcomes : "application_id"
+
+  partner_universities {
+    string partner_id PK
+    int quota_per_term "경쟁률 분모"
+  }
+  applications {
+    string application_id PK
+    string student_id "학생 구분용"
+    string term "집계 학기"
+  }
+  choices {
+    string choice_id PK
+    string application_id FK
+    string partner_id FK
+    int preference_rank "1~3지망"
+  }
+  outcomes {
+    string outcome_id PK
+    string application_id FK
+    string partner_id FK "교내선발은 빈 칸"
+    string stage "단계"
+    string result "결과"
+  }
+</pre>
+</div>
+
+<h2>테이블마다 한 행이 뜻하는 것</h2>
+<table>
+  <tr><th>테이블</th><th>한 행</th><th>행 수</th></tr>
+  <tr><td>partner_universities</td><td>협정교 1곳</td><td>120</td></tr>
+  <tr><td>applications</td><td>학생 1명의 한 학기 파견 지원 1건</td><td>1,200</td></tr>
+  <tr><td>choices</td><td>지원 1건의 지망 협정교 1개 (1~3지망)</td><td>3,063</td></tr>
+  <tr><td>outcomes</td><td>지원 1건의 단계별 결과 1개 (같은 단계가 재추천으로 두 번 나올 수 있음)</td><td>4,166</td></tr>
+</table>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body>
+</html>

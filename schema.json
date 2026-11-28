@@ -1,0 +1,189 @@
+{
+ "note": "한 줄이 무엇인지(grain)는 사람이 정한 것입니다. 조인하기 전에 반드시 봅니다.",
+ "tables": {
+  "partner_universities": {
+   "grain": "협정교 1곳",
+   "rows": 120,
+   "columns": [
+    {
+     "name": "partner_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "univ_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "country",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "region",
+     "type": "VARCHAR",
+     "values": [
+      "Asia",
+      "Europe",
+      "Latin America",
+      "Middle East/Africa",
+      "North America",
+      "Oceania"
+     ]
+    },
+    {
+     "name": "quota_per_term",
+     "type": "BIGINT",
+     "values": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "name": "agreement_start_date",
+     "type": "DATE"
+    },
+    {
+     "name": "agreement_end_date",
+     "type": "DATE"
+    },
+    {
+     "name": "language_req",
+     "type": "VARCHAR",
+     "values": [
+      "English",
+      "English or local",
+      "Local language"
+     ]
+    }
+   ]
+  },
+  "applications": {
+   "grain": "학생 1명의 한 학기 파견 지원 1건",
+   "rows": 1200,
+   "columns": [
+    {
+     "name": "application_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "student_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "term",
+     "type": "VARCHAR",
+     "values": [
+      "2024-1",
+      "2024-2",
+      "2025-1",
+      "2025-2"
+     ]
+    },
+    {
+     "name": "applied_at",
+     "type": "DATE"
+    },
+    {
+     "name": "college",
+     "type": "VARCHAR",
+     "values": [
+      "Arts & Design",
+      "Business",
+      "Education",
+      "Engineering",
+      "Humanities",
+      "Life Sciences",
+      "Natural Sciences",
+      "Social Sciences"
+     ]
+    },
+    {
+     "name": "year_level",
+     "type": "BIGINT",
+     "values": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "name": "gpa",
+     "type": "DOUBLE"
+    }
+   ]
+  },
+  "choices": {
+   "grain": "지원 1건의 지망 협정교 1개",
+   "rows": 3063,
+   "columns": [
+    {
+     "name": "choice_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "application_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "preference_rank",
+     "type": "BIGINT",
+     "values": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "partner_id",
+     "type": "VARCHAR"
+    }
+   ]
+  },
+  "outcomes": {
+   "grain": "지원 1건의 단계별 결과 1개",
+   "rows": 4166,
+   "columns": [
+    {
+     "name": "outcome_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "application_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stage",
+     "type": "VARCHAR",
+     "values": [
+      "DISPATCH",
+      "INTERNAL_SELECTION",
+      "PARTNER_APPROVAL",
+      "PARTNER_NOMINATION",
+      "RETURN"
+     ]
+    },
+    {
+     "name": "result",
+     "type": "VARCHAR",
+     "values": [
+      "COMPLETED",
+      "FAIL",
+      "PASS",
+      "WITHDRAWN"
+     ]
+    },
+    {
+     "name": "partner_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stage_date",
+     "type": "DATE"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "dispatch_confirmation_rate",
+  "name": "파견 확정률",
+  "purpose": "학기 보고서에서, 교내선발을 통과한 학생 가운데 실제로 파견까지 간 비율을 보고한다",
+  "kind": "ratio",
+  "unit": "%",
+  "elements": {
+    "numerator": "분모 대상 가운데 파견(DISPATCH) 단계 결과가 COMPLETED인 지원 수",
+    "denominator": "그 학기 지원 가운데 교내선발(INTERNAL_SELECTION)을 통과(PASS)한 지원 수. 지원 건(application_id)을 한 번씩 센다",
+    "period": "학기 단위. 기준은 지원서의 파견 학기(applications.term)",
+    "filter": "없음",
+    "exclusion": "없음. 선발 후 철회(WITHDRAWN)한 지원도 분모에 남긴다",
+    "min_sample": {
+      "value": 30,
+      "reason": "분모가 30건보다 적으면 한두 명의 포기만으로 비율이 몇 %p씩 흔들려서 학기끼리 비교할 수 없다"
+    }
+  },
+  "sql": "SELECT SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) AS numerator, COUNT(*) AS denominator, 100.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) / COUNT(*) AS rate FROM applications a WHERE a.term = '{term}' AND EXISTS (SELECT 1 FROM outcomes s WHERE s.application_id = a.application_id AND s.stage = 'INTERNAL_SELECTION' AND s.result = 'PASS')",
+  "sources": [
+    "applications.application_id",
+    "applications.term",
+    "outcomes.application_id",
+    "outcomes.stage",
+    "outcomes.result"
+  ],
+  "rejected": [
+    {
+      "name": "분모를 학기 지원 전체로",
+      "sql": "SELECT SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) AS numerator, COUNT(*) AS denominator, 100.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) / COUNT(*) AS rate FROM applications a WHERE a.term = '{term}'",
+      "reason": "교내선발에서 탈락해 파견 자격이 없던 지원까지 분모에 들어가, 선발을 통과한 학생이 파견까지 갔는지가 아니라 선발 단계의 탈락이 섞인 숫자가 된다"
+    },
+    {
+      "name": "분모를 협정교 승인 통과로",
+      "sql": "SELECT SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) AS numerator, COUNT(*) AS denominator, 100.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) / COUNT(*) AS rate FROM applications a WHERE a.term = '{term}' AND EXISTS (SELECT 1 FROM outcomes s WHERE s.application_id = a.application_id AND s.stage = 'PARTNER_APPROVAL' AND s.result = 'PASS')",
+      "reason": "승인 단계 이전에 철회한 지원이 분모에서 빠져, 교내선발을 통과한 학생 전체의 결과가 아니라 승인을 받은 학생만의 결과가 된다"
+    },
+    {
+      "name": "철회한 지원을 분모에서 제외",
+      "sql": "SELECT SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) AS numerator, COUNT(*) AS denominator, 100.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM outcomes d WHERE d.application_id = a.application_id AND d.stage = 'DISPATCH' AND d.result = 'COMPLETED') THEN 1 ELSE 0 END) / COUNT(*) AS rate FROM applications a WHERE a.term = '{term}' AND EXISTS (SELECT 1 FROM outcomes s WHERE s.application_id = a.application_id AND s.stage = 'INTERNAL_SELECTION' AND s.result = 'PASS') AND NOT EXISTS (SELECT 1 FROM outcomes w WHERE w.application_id = a.application_id AND w.result = 'WITHDRAWN')",
+      "reason": "선발 후 철회한 지원을 빼면 파견까지 가지 못한 경우가 사라져, 선발을 통과한 학생이 파견까지 간 비율이 실제보다 높게 보인다"
+    }
+  ],
+  "unanswerable": "협정교별 파견 확정률(재추천으로 한 지원이 여러 협정교에 걸친다) · 철회한 이유(데이터에 사유가 없다)"
+}
