@@ -319,8 +319,9 @@ function trendHtml(m) {
   let lo = Math.floor(vmin - pad), hi = Math.ceil(vmax + pad);
   if (unitOf(m) === "%") { lo = Math.max(lo, 0); hi = Math.min(hi, 100); }
   const ax = v => `${v.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}${unitOf(m)}`;   // 세로축 위 · 가운데 · 아래 값(단위 포함)
-  const W = 640, H = 200, L = 56, R = 32, T = 30, B = 26;   // T: 점 위 숫자가 위에서 잘리지 않을 여백 · R: 오른쪽 끝 «2025-2» 글자 여백
-  const x = i => L + (i / (TERMS.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
+  const W = 640, H = 200, L = 64, R = 32, T = 30, B = 26;   // L: 세로축 글자 자리 · T: 점 위 숫자가 위에서 잘리지 않을 여백 · R: 오른쪽 끝 «2025-2» 글자 여백
+  const X0 = 24;                                            // 첫 점을 세로축에서 띄운다 — 첫 점의 값 글자가 세로축 글자와 겹치지 않게
+  const x = i => L + X0 + (i / (TERMS.length - 1)) * (W - L - R - X0), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
   const cur = TERMS.indexOf(S.term);
   const grid = [lo, (lo + hi) / 2, hi].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="t axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${esc(ax(v))}</text>`).join("");
   const den = s.terms[S.term]?.den;
