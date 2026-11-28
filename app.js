@@ -397,12 +397,29 @@ function renderLineage() {
   $("#lineage").innerHTML = `<div class="scroll"><svg class="lin" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="테이블에서 지표로 가는 계보">${edges}${nodes.join("")}</svg></div>`;
 }
 
+// ── ERD ──────────────────────────────────────────────
+// erd.html 을 그대로 보여 준다(그림 + 한 행의 뜻 표). 그림(mermaid)은 숨겨진 칸에서 그리면 글자 크기를 못 재서 깨지므로,
+// 탭을 처음 열 때 불러온다. 같은 사이트의 페이지라 안쪽 높이를 읽어 칸 높이를 맞춘다(그림이 그려진 뒤에도 따라간다).
+function showErd() {
+  const f = $("#erd-frame");
+  if (f.dataset.loaded) return;
+  f.dataset.loaded = "1";
+  f.addEventListener("load", () => {
+    const fit = () => { try { f.style.height = Math.ceil(f.contentDocument.documentElement.offsetHeight) + 56 + "px"; } catch (e) { /* 높이를 못 읽으면 기본 높이로 둔다 */ } };
+    fit();
+    try { new ResizeObserver(fit).observe(f.contentDocument.documentElement); } catch (e) { /* 없으면 처음 높이만 */ }
+  });
+  f.src = "erd.html";
+}
+
 // ── 시작 ─────────────────────────────────────────────
 document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
   $("#tab-dashboard").hidden = b.dataset.tab !== "dashboard";
   $("#tab-cards").hidden = b.dataset.tab !== "cards";
   $("#tab-lineage").hidden = b.dataset.tab !== "lineage";
+  $("#tab-erd").hidden = b.dataset.tab !== "erd";
+  if (b.dataset.tab === "erd") showErd();
 }));
 $("#term").innerHTML = TERMS.map(m => `<option value="${m}"${m === S.term ? " selected" : ""}>${m}</option>`).join("");
 $("#term").addEventListener("change", e => { S.term = e.target.value; renderCards(); renderDashboard(); });

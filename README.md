@@ -17,15 +17,16 @@ python -m http.server 8000
 올릴 때는 이 폴더를 GitHub 저장소로 만들고 Vercel → Import → Application Preset: Other → Deploy. 서버 함수도 API 키도 없습니다.
 `.vercelignore`에 적힌 `tools/` · `.claude/` · `.mcp.json`은 GitHub에는 올라가도 Vercel에는 나가지 않습니다.
 
-## 화면 — 탭 세 개
+## 화면 — 탭 네 개
 
 | 탭 | 내용 |
 |---|---|
 | 대시보드 | 학기 보고용 첫 화면. `dashboard.json`이 정한 지표를 위에 크게(`top`), 학기별 추이(`trend`)로 보여 준다. 지표마다 정의서 id가 옆에 붙는다 |
 | 지표 카드 | 정의서의 여섯 요소 · 버린 정의와 비교 · SQL · 계보 |
 | 계보 | 테이블 → 지표로 가는 선 |
+| ERD | 테이블 4개의 관계 그림과 «한 행의 뜻» 표. `erd.html`을 그대로 보여 준다(탭을 처음 열 때 불러온다) |
 
-위쪽의 «기준 학기»(2024-1 ~ 2025-2)를 바꾸면 세 탭이 같이 바뀝니다.
+위쪽의 «기준 학기»(2024-1 ~ 2025-2)를 바꾸면 대시보드 · 지표 카드 · 계보가 같이 바뀝니다. ERD는 학기와 상관없습니다.
 
 ## 파일
 
@@ -36,7 +37,7 @@ python -m http.server 8000
 | `dashboard.json` | «대시보드» 탭의 배치 — `top` · `trend` 두 칸에 둘 지표를 **정의서 id로만** 적는다. 숫자는 카드가 계산한 값을 그대로 읽고, 대시보드에는 SQL이 없다 |
 | `app.js` · `index.html` · `style.css` | 화면. 지표 이름도 «무엇을 셀지»도 들어 있지 않다 |
 | `data/*.parquet` · `schema.json` | 파견 데이터 4개 테이블과, 테이블마다 «한 줄이 무엇인지(grain)»를 적은 설명 |
-| `docs/데이터_사전.md` · `erd.html` | 테이블 · 컬럼 설명과 테이블 관계도 |
+| `docs/데이터_사전.md` · `erd.html` | 테이블 · 컬럼 설명과 테이블 관계도. `erd.html`은 «ERD» 탭이 그대로 불러온다 |
 | `tools/duckdb_mcp.py` · `.mcp.json` | Claude Code가 이 폴더의 데이터에 직접 SQL을 돌리는 연결 (읽기 전용, 배포 제외) |
 | `tools/check_metrics.py` | 정의서를 파이썬으로 다시 계산해 화면의 숫자와 맞춰 본다 (배포 제외) |
 | `CLAUDE.md` | 지표를 셀 때는 먼저 정의서를 읽고, 답의 첫 줄에 정의서 id를 적는다는 작업 규칙 |
