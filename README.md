@@ -92,6 +92,10 @@ python -m http.server 8000
 
 ```json
 {
+  "summary": {
+    "metric": "dispatch_confirmation_rate",
+    "text": "{term}학기, 우리가 뽑은 학생 {den}명 중 {num}명이 실제로 파견을 갔어요 ({value}{unit})"
+  },
   "top": ["dispatch_confirmation_rate"],
   "trend": ["dispatch_confirmation_rate"]
 }
@@ -99,6 +103,7 @@ python -m http.server 8000
 
 - 칸 이름은 `top`(위에 크게)과 `trend`(학기별 추이) 두 개이고, 값은 정의서 `id`의 목록입니다.
 - `metrics/`에 없는 id를 적으면 그 칸에 «정의서가 없습니다» 경고가 뜹니다.
+- `summary`는 대시보드 맨 위의 쉬운 말 한 문장입니다. `metric`은 숫자를 가져올 정의서 id, `text`는 문장틀입니다. 틀 안의 `{term}`(기준 학기) · `{num}`(분자) · `{den}`(분모) · `{value}`(값) · `{unit}`(단위)가 카드가 계산한 값으로 바뀌고, 기준 학기를 바꾸면 문장도 바뀝니다. 문장은 정의서의 분모·분자 뜻과 어긋나지 않게 써야 합니다.
 
 ## 지키는 것
 

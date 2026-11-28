@@ -340,11 +340,29 @@ function slotHtml(slot, m) {
   return `<div class="dtile">${dashHead(m)}${trendHtml(m)}</div>`;
 }
 
+// 맨 위 한 문장 요약 — 문장틀은 dashboard.json 의 summary.text, 숫자는 카드가 계산한 값(S.series)을 그대로 끼워 넣는다.
+// 틀 안의 {term} {num} {den} {value} {unit} 이 기준 학기의 값으로 바뀐다. 값이 없으면(계산 중 · 오류 · 최소 표본 미만) 숫자 없이 사정만 적는다.
+function summaryHtml() {
+  const sm = S.dashboard?.summary;
+  if (!sm) return "";
+  const m = S.byId[sm.metric];
+  if (!m || blank(sm.text)) return `<div class="alert"><b>요약 문장을 만들지 못했습니다</b><br>dashboard.json의 summary에 정의서 id(metric)와 문장틀(text)이 있어야 합니다.</div>`;
+  const s = S.series[m.id];
+  if (!s) return `<p class="dsummary muted">계산 중…</p>`;
+  const cur = s.terms[S.term];
+  if (s.error || !cur) return `<p class="dsummary muted">계산하지 못해 요약을 표시하지 않아요</p>`;
+  const n = v => v == null ? "" : v.toLocaleString("ko-KR");
+  if (cur.hidden) return `<p class="dsummary muted">${esc(S.term)}학기는 대상이 ${n(cur.den)}명뿐이라 요약을 표시하지 않아요</p>`;
+  const vals = { term: S.term, num: n(cur.num), den: n(cur.den), value: fmt(cur.value, m), unit: unitOf(m) };
+  const text = esc(sm.text).replace(/\{(\w+)\}/g, (all, k) => k in vals ? `<b>${esc(vals[k])}</b>` : all);
+  return `<p class="dsummary" data-metric="${esc(m.id)}">${text}</p>`;
+}
+
 function renderDashboard() {
   const d = S.dashboard;
   if (!d) return;
   if (d.loadError) { $("#dashboard").innerHTML = `<div class="alert"><b>대시보드를 그리지 못했습니다</b><br>${esc(d.loadError)}</div>`; return; }
-  $("#dashboard").innerHTML = SLOTS.map(([slot, label]) => {
+  $("#dashboard").innerHTML = summaryHtml() + SLOTS.map(([slot, label]) => {
     const ids = Array.isArray(d[slot]) ? d[slot] : [];
     const tiles = ids.map(id => S.byId[id] ? slotHtml(slot, S.byId[id])
       : `<div class="alert"><b>«${esc(id)}»라는 정의서가 없습니다</b><br>dashboard.json의 ${esc(slot)} 칸에 적힌 id가 metrics/ 정의서에 없습니다.</div>`).join("");

@@ -1,4 +1,8 @@
 {
+  "summary": {
+    "metric": "dispatch_confirmation_rate",
+    "text": "{term}학기, 우리가 뽑은 학생 {den}명 중 {num}명이 실제로 파견을 갔어요 ({value}{unit})"
+  },
   "top": ["dispatch_confirmation_rate"],
   "trend": ["dispatch_confirmation_rate"]
 }
