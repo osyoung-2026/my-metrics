@@ -201,7 +201,7 @@ function chart(m, s) {
   if (lines.length < 2) return "";
   const all = lines.flatMap(l => l.vals).filter(v => v != null);
   const hi = Math.max(...all, 0), lo = Math.min(...all, 0);
-  const W = 640, H = 190, L = 56, R = 12, T = 12, B = 26;
+  const W = 640, H = 190, L = 56, R = 32, T = 12, B = 26;   // R: 오른쪽 끝 «2025-2» 글자 여백
   const x = i => L + (i / (TERMS.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
   const cur = TERMS.indexOf(S.term);
   const grid = [lo, (lo + hi) / 2, hi].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${esc(fmt(v, m))}</text>`).join("");
@@ -315,7 +315,7 @@ function trendHtml(m) {
   const nums = vals.filter(v => v != null);
   if (!nums.length) return `<p class="muted small">표시할 값이 없습니다.</p>`;
   const hi = Math.max(...nums, 0), lo = Math.min(...nums, 0);
-  const W = 640, H = 190, L = 56, R = 12, T = 12, B = 26;
+  const W = 640, H = 200, L = 56, R = 32, T = 30, B = 26;   // T: 점 위 숫자가 위에서 잘리지 않을 여백 · R: 오른쪽 끝 «2025-2» 글자 여백
   const x = i => L + (i / (TERMS.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
   const cur = TERMS.indexOf(S.term);
   const grid = [lo, (lo + hi) / 2, hi].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${esc(fmt(v, m))}</text>`).join("");

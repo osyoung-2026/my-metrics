@@ -12,7 +12,22 @@
 
   <header class="top">
     <div class="badge">5주차 · 목업</div>
-    <h1>지표 사전</h1>
+    <h1><svg class="globe" viewBox="0 0 64 64" role="img" aria-label="지구본">
+      <defs><clipPath id="globe-clip"><circle cx="32" cy="32" r="28"/></clipPath></defs>
+      <circle cx="32" cy="32" r="28" fill="#3b8fd9"/>
+      <g clip-path="url(#globe-clip)" fill="#4caf50" stroke="#2e7d32" stroke-width="1">
+        <path d="M14 18c6-5 13-6 18-3 3 2 1 6-3 7-3 1-3 4-7 6-4 2-5 7-9 5-4-3-4-11 1-15z"/>
+        <path d="M36 28c5-2 10 0 13 4 3 4 1 10-3 13-3 3-3 8-7 9-4 1-5-5-5-9 0-4-3-6-2-10 0-3 2-6 4-7z"/>
+        <path d="M44 14c4-2 9 0 10 4 1 3-3 4-6 4-4 0-6-3-4-8z"/>
+      </g>
+      <g clip-path="url(#globe-clip)" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1">
+        <ellipse cx="32" cy="32" rx="12" ry="28"/>
+        <line x1="32" y1="4" x2="32" y2="60"/>
+        <line x1="4" y1="32" x2="60" y2="32"/>
+        <path d="M7 19q25 8 50 0M7 45q25-8 50 0"/>
+      </g>
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#1e3a5f" stroke-width="2"/>
+    </svg>지표 사전</h1>
     <p class="lead">지표마다 정의서 한 장이 있고, 카드는 <b>정의서대로만</b> 계산합니다.
       정의서(<code>metrics/</code> 폴더의 JSON)를 고치면 코드를 고치지 않아도 카드가 바뀝니다.</p>
     <div class="bar">
