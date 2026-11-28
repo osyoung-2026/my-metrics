@@ -95,6 +95,8 @@ pre { background: #14171c; color: #e6e9ef; padding: 12px 14px; border-radius: 8p
 .dslot.top .v small { font-size: 20px; }
 .dslot.top .sub { font-size: 14px; }
 .chart .t.pv { fill: var(--ink); font-weight: 700; }
+.chart .t.axis { fill: var(--ink); font-weight: 700; }
+.axisnote { margin: 2px 0 0; }
 
 .lin .edge { fill: none; stroke: #b8bfcc; stroke-width: 1.5; }
 .lin .nd rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; }

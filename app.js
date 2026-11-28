@@ -314,16 +314,23 @@ function trendHtml(m) {
   const vals = TERMS.map(mo => s.terms[mo]?.value);
   const nums = vals.filter(v => v != null);
   if (!nums.length) return `<p class="muted small">표시할 값이 없습니다.</p>`;
-  const hi = Math.max(...nums, 0), lo = Math.min(...nums, 0);
+  // 세로축은 0에서 시작하지 않고 값 범위에 맞춰 좁힌다(값의 폭만큼 위아래로 여유, 정수로 맞춤). 비율(%)이면 0~100 안으로 자른다.
+  const vmin = Math.min(...nums), vmax = Math.max(...nums), pad = Math.max((vmax - vmin) * 0.5, 1);
+  let lo = Math.floor(vmin - pad), hi = Math.ceil(vmax + pad);
+  if (unitOf(m) === "%") { lo = Math.max(lo, 0); hi = Math.min(hi, 100); }
+  const ax = v => `${v.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}${unitOf(m)}`;   // 세로축 위 · 가운데 · 아래 값(단위 포함)
   const W = 640, H = 200, L = 56, R = 32, T = 30, B = 26;   // T: 점 위 숫자가 위에서 잘리지 않을 여백 · R: 오른쪽 끝 «2025-2» 글자 여백
   const x = i => L + (i / (TERMS.length - 1)) * (W - L - R), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
   const cur = TERMS.indexOf(S.term);
-  const grid = [lo, (lo + hi) / 2, hi].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${esc(fmt(v, m))}</text>`).join("");
+  const grid = [lo, (lo + hi) / 2, hi].map(v => `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="t axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${esc(ax(v))}</text>`).join("");
+  const den = s.terms[S.term]?.den;
+  const people = den != null && unitOf(m) === "%" ? ` · 학기당 분모 약 ${(Math.round(den / 10) * 10).toLocaleString("ko-KR")}명이라 1~2%p 차이는 몇 명 차이` : "";
   const xs = TERMS.map((mo, i) => `<text class="t" x="${x(i)}" y="${H - 8}" text-anchor="middle">${mo}</text>`).join("");
   const pts = vals.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
   const dots = vals.map((v, i) => v == null ? "" : `<circle class="dot l0" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === cur ? 5 : 3.5}"/><text class="t pv" x="${x(i).toFixed(1)}" y="${(y(v) - 9).toFixed(1)}" text-anchor="middle">${esc(fmt(v, m))}</text>`).join("");
   const gaps = TERMS.filter((mo, i) => vals[i] == null).join(", ");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)} 학기별 추이">${grid}${xs}<line class="cur" x1="${x(cur)}" x2="${x(cur)}" y1="${T}" y2="${H - B}"/><polyline class="ln l0" points="${pts}"/>${dots}</svg>`
+    + `<p class="small muted axisnote">세로축은 0에서 시작하지 않음${people}</p>`
     + (gaps ? `<p class="small muted">${esc(gaps)}는 값을 표시하지 않았습니다(최소 표본 미만 또는 계산 불가).</p>` : "");
 }
 
